@@ -43,7 +43,7 @@ import { useKeyboardShortcutsStore } from "@/stores/keyboard-shortcuts-store";
 import { getDesktopHost } from "@/desktop/host";
 import { useActionRegistry } from "@/actions";
 import { getShortcutOs } from "@/utils/shortcut-platform";
-import { menuNameFor, rowCountByAction } from "./shortcut-row-name";
+import { menuNamesByRow } from "./shortcut-row-name";
 import {
   actionLabeler,
   captureNoticeFor,
@@ -405,7 +405,10 @@ export function KeyboardShortcutsSection() {
       }),
     [bindings, pluginSections, t],
   );
-  const rowCounts = useMemo(() => rowCountByAction(sections.flatMap(rowsOfSection)), [sections]);
+  const menuNames = useMemo(
+    () => menuNamesByRow(sections.flatMap(rowsOfSection), getShortcutOs()),
+    [sections],
+  );
   const capturingBinding = findBinding(bindings, capturingBindingId);
   const labelForAction = useMemo(() => actionLabeler(sections, actions), [sections, actions]);
   const collisionNotices = useMemo(
@@ -543,7 +546,7 @@ export function KeyboardShortcutsSection() {
                   <View key={row.id}>
                     <ShortcutRowContainer
                       row={row}
-                      menuName={menuNameFor(row, rowCounts, getShortcutOs())}
+                      menuName={menuNames.get(row.id) ?? row.label}
                       hasOverride={hasOverride}
                       isCapturing={capturingBindingId === bindingId}
                       capturedCombos={
