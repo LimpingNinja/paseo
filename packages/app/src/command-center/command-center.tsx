@@ -71,7 +71,7 @@ import {
   navigateToWorkspace,
   useActiveWorkspaceSelection,
 } from "@/stores/navigation-active-workspace-store";
-import { ActionCover, useActionRegistry } from "@/actions";
+import { ActionScope, useActionRegistry } from "@/actions";
 import {
   clearCommandCenterFocusRestoreElement,
   takeCommandCenterFocusRestoreElement,
@@ -86,7 +86,7 @@ import {
   COMMAND_CENTER_SECTION_GAP,
   type CommandCenterListMetrics,
 } from "./list-metrics";
-import { useCommandCenterContributions } from "./provider";
+import { COMMAND_CENTER_SCOPE, useCommandCenterContributions } from "./provider";
 import { createWorkspaceRanker } from "./workspace-search";
 import {
   joinSubtitleParts,
@@ -1121,7 +1121,8 @@ export function CommandCenter() {
     },
     [state],
   );
-  const setOverlayScope = useOverlayRegistration({
+  const overlayHandle = useOverlayRegistration({
+    name: COMMAND_CENTER_SCOPE,
     keys: state.activeSublist ? SUBLIST_OVERLAY_KEYS : ROOT_OVERLAY_KEYS,
     active: state.open,
     layer: modalLayer,
@@ -1176,7 +1177,7 @@ export function CommandCenter() {
         accessible={false}
       >
         <OverlayLayerProvider layer={modalLayer}>
-          <ActionCover name="paseo/command-center">
+          <ActionScope activation={overlayHandle.actionScope}>
             <CommandCenterSearchHeader
               inputRef={bottomSheetInputRef}
               variant="bottom-sheet"
@@ -1189,7 +1190,7 @@ export function CommandCenter() {
             <View style={styles.tabBar}>{scopeBar}</View>
             {fileSearchError}
             <BottomSheetFlatList ref={bottomSheetListRef} {...commonListProps} />
-          </ActionCover>
+          </ActionScope>
         </OverlayLayerProvider>
       </IsolatedBottomSheetModal>
     );
@@ -1205,11 +1206,11 @@ export function CommandCenter() {
         animationType="fade"
         onRequestClose={isNative ? state.requestClose : undefined}
       >
-        <ActionCover name="paseo/command-center">
+        <ActionScope activation={overlayHandle.actionScope}>
           <View style={styles.overlay}>
             <Pressable style={styles.backdrop} onPress={state.close} />
             <View
-              ref={setOverlayScope}
+              ref={overlayHandle.ref}
               testID="command-center-panel"
               style={styles.panel}
               onPointerMove={isWeb ? interaction.pointerMoved : undefined}
@@ -1226,7 +1227,7 @@ export function CommandCenter() {
               <FlatList ref={listRef} {...commonListProps} />
             </View>
           </View>
-        </ActionCover>
+        </ActionScope>
       </Modal>
     </OverlayLayerProvider>
   );

@@ -172,7 +172,7 @@ export function WorkspaceSwitcherHud() {
     [bindings, chord, commitIndex, commitSelected, handleCancel],
   );
 
-  const setOverlayScope = useOverlayRegistration({
+  const overlayHandle = useOverlayRegistration({
     active: visible,
     layer: modalLayer,
     keys: SWITCHER_OVERLAY_KEYS,
@@ -237,7 +237,7 @@ export function WorkspaceSwitcherHud() {
             testID="workspace-switcher-backdrop"
           />
           <View
-            ref={setOverlayScope}
+            ref={overlayHandle.ref}
             testID="workspace-switcher-hud"
             accessibilityRole="menu"
             accessibilityLabel={t("workspaceSwitcher.title")}

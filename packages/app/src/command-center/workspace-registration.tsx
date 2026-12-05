@@ -33,7 +33,6 @@ import { GIT_ACTION_ICONS } from "@/git/action-icons";
 import { useGitActionRunner, useGitActions } from "@/git/use-actions";
 import { useWorkspaceClipboardActions } from "@/hooks/use-workspace-clipboard-actions";
 import { useToast } from "@/contexts/toast-context";
-import { useActionRegistry } from "@/actions";
 import { useHostFeature } from "@/runtime/host-features";
 import { useActiveWorkspaceSelection } from "@/stores/navigation-active-workspace-store";
 import { useWorkspaceDirectory, useWorkspaceFields } from "@/stores/session-store-hooks";
@@ -54,7 +53,7 @@ import { getLabelCommandCenterIcon } from "@/workspace-labels/command-center-ico
 import { buildWorkspaceTabPersistenceKey } from "@/workspace-tabs/model";
 import { getCommandCenterIcon } from "./icon";
 import type { CommandCenterIcon } from "./contributions";
-import { useCommandCenterActions } from "./provider";
+import { useCommandCenterActionRunner, useCommandCenterActions } from "./provider";
 import {
   buildWorkspaceCommandCenterContributions,
   buildWorkspaceFileSearchContribution,
@@ -182,7 +181,7 @@ function useWorkspaceFileSearchAction(
 }
 
 export function useWorkspaceCommandCenterActions(): void {
-  const actionRegistry = useActionRegistry();
+  const actionRegistry = useCommandCenterActionRunner();
   const bindings = useKeybindings();
   const { t } = useTranslation();
   const selection = useActiveWorkspaceSelection();
