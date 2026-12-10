@@ -33,6 +33,7 @@ const capabilities = [
   "session.persistence",
   "permission",
   "session.list",
+  "session.read_only",
   "session.subsession",
 ] as const;
 
@@ -178,16 +179,18 @@ function connect(
         launch,
         emit,
         capabilities: negotiated,
+        readOnly: input.importAccess === "readOnly",
         serveArgs: serveArgs(input.config.providerOptions),
       });
       sessions.set(input.sessionId, session);
       try {
         await session.open(input);
-        usage.attach(
-          input.sessionId,
-          { ...launch, env: { ...launch.env, ...input.config.env } },
-          () => session.readUsage(),
-        );
+        if (!session.readOnly)
+          usage.attach(
+            input.sessionId,
+            { ...launch, env: { ...launch.env, ...input.config.env } },
+            () => session.readUsage(),
+          );
       } catch (error) {
         sessions.delete(input.sessionId);
         await session.close();
@@ -199,6 +202,12 @@ function connect(
       throw new MuseError("unsupported", `Muse does not support ${input.type}`);
     const session = sessions.get(input.sessionId);
     if (!session) throw new MuseError("unknownSession", "Muse session is not open");
+    if (session.readOnly && input.type !== "session.close") {
+      throw new MuseError(
+        "readOnly",
+        "This imported conversation is read-only until you send from Paseo.",
+      );
+    }
     switch (input.type) {
       case "session.prompt":
         await session.prompt(input.prompt);

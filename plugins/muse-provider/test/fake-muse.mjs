@@ -99,6 +99,20 @@ function receiveFrame(line) {
     projectChildApproval(frame.params.sessionId);
 }
 function controlResponse(frame) {
+  if (frame.method === "session/read" && frame.params.excludeItems === false) {
+    const result = responseFor(readFixture("resume-without-cursor"), "session/resume");
+    result.session.sessionId = frame.params.sessionId;
+    result.history = {
+      mode: "snapshot",
+      items: null,
+      snapshot: { state: { items: result.history.items } },
+    };
+    result.pendingRequests = [
+      { kind: "approval", approvalId: "terminal-approval", viewCursor: result.viewCursor },
+    ];
+    respond(frame, result);
+    return true;
+  }
   if (frame.method === "session/resume" && process.env.MUSE_TEST_HISTORY) {
     const result = responseFor(readFixture("resume-without-cursor"), "session/resume");
     result.session.sessionId = frame.params.sessionId;
